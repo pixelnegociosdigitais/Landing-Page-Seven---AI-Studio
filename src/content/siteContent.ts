@@ -113,6 +113,42 @@ export const siteContent = {
       title: "NOSSA ESSÊNCIA",
       description: "A +Seven nasceu para ajudar pessoas, escolas e negócios a encontrarem direção. Unimos escuta, conhecimento e soluções práticas para transformar desafios em caminhos claros."
     },
+    purposeSection: {
+      eyebrow: "Identidade institucional",
+      title: "O que orienta a +Seven",
+      description: "Propósito, estratégia e proximidade orientam cada solução que desenvolvemos para a educação e para os pequenos negócios.",
+      mission: {
+        title: "Missão",
+        description: "Conectar propósito, estratégia e resultados por meio de soluções práticas e inovadoras. Atuamos para transformar a educação em um espaço de inclusão ativa e fortalecer o crescimento sustentável de MEIs e MPEs, com dados, proximidade e soluções aplicáveis à realidade de cada cliente."
+      },
+      vision: {
+        title: "Visão",
+        description: "Ser reconhecida, até 2030, como referência nacional em educação antirracista e gestão de MEIs e MPEs, democratizando o acesso a soluções de alto impacto e contribuindo para formar cidadãos mais conscientes e empreendedores mais preparados para crescer de forma sustentável."
+      },
+      valuesTitle: "Nossos valores",
+      values: [
+        {
+          title: "Ética e transparência",
+          description: "Tomamos decisões com base em dados, clareza e responsabilidade, construindo relações de confiança e crescimento consistente."
+        },
+        {
+          title: "Diversidade como força",
+          description: "Valorizamos identidades, histórias e heranças culturais, combatendo preconceitos e incorporando a inclusão em cada ação."
+        },
+        {
+          title: "Inovação acessível",
+          description: "Transformamos conhecimento e ferramentas em soluções de alto impacto, acessíveis e aplicáveis a diferentes realidades."
+        },
+        {
+          title: "Praticidade que gera ação",
+          description: "Criamos soluções objetivas e prontas para implementação, permitindo que educadores e empreendedores transformem ideias em ações concretas."
+        },
+        {
+          title: "Estratégia com proximidade",
+          description: "Cada cliente recebe um olhar individualizado, diagnóstico consistente, metas claras e acompanhamento próximo durante todo o processo."
+        }
+      ]
+    },
     pilares: {
       title: "NOSSOS PILARES",
       items: [

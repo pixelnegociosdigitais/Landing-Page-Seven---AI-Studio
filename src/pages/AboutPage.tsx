@@ -1,4 +1,4 @@
-import { ArrowRight, GraduationCap, Briefcase, Target, TrendingUp, Ear, Phone } from 'lucide-react';
+import { ArrowRight, GraduationCap, Briefcase, Target, TrendingUp, Ear, Phone, Eye, ShieldCheck, UsersRound, Lightbulb, CircleCheckBig, Handshake } from 'lucide-react';
 import { siteContent } from '../content/siteContent';
 import { siteImages } from '../content/imageAssets';
 import AnimatedSection from '../components/AnimatedSection';
@@ -121,6 +121,98 @@ export default function AboutPage() {
                       Unimos escuta atenta, diagnósticos transparentes e processos de acompanhamento consultivo contínuo para desbloquear potencialidades locais e estruturar o amanhã de forma sustentável e segura.
                     </p>
                   </Card>
+                </div>
+              </div>
+            </AnimatedSection>
+          </Container>
+        </Section>
+
+        {/* ==================================================
+            3. O QUE ORIENTA A +SEVEN (MISSÃO, VISÃO E VALORES)
+            ================================================== */}
+        <Section aria-labelledby="about-purpose-title" className="py-14 md:py-20 lg:py-24 border-b border-[var(--border-subtle)]">
+          <Container size="xl">
+            <AnimatedSection>
+              {/* Header */}
+              <div className="flex flex-col items-center text-center mb-12 lg:mb-16">
+                <Badge variant="neutral" className="max-w-max mb-4 border border-[var(--brand-cyan)]/20 text-[var(--brand-cyan)] bg-[var(--brand-cyan)]/5">
+                  {siteContent.about.purposeSection.eyebrow}
+                </Badge>
+                
+                <h2 id="about-purpose-title" className="text-white type-section-title max-w-2xl leading-tight mb-4">
+                  {siteContent.about.purposeSection.title}
+                </h2>
+                
+                <p className="text-[var(--gray-secondary)] type-body-large max-w-[65ch] leading-relaxed">
+                  {siteContent.about.purposeSection.description}
+                </p>
+              </div>
+
+              {/* Missão e Visão Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch mb-12 lg:mb-16">
+                {/* Missão */}
+                <Card variant="solid" className="p-8 flex flex-col justify-start h-full text-left transition-all duration-200 border-[var(--border-light)] bg-[var(--surface-secondary)] rounded-2xl relative overflow-hidden shadow-md">
+                  <div className="w-12 h-12 rounded-xl bg-[var(--brand-cyan)]/10 border border-[var(--brand-cyan)]/20 flex items-center justify-center text-[var(--brand-cyan)] mb-6 shrink-0">
+                    <Target className="w-6 h-6" aria-hidden="true" />
+                  </div>
+                  <CardTitle as="h3" className="text-white text-2xl font-medium mb-3">
+                    {siteContent.about.purposeSection.mission.title}
+                  </CardTitle>
+                  <CardDescription className="text-[var(--gray-secondary)] type-body leading-relaxed">
+                    {siteContent.about.purposeSection.mission.description}
+                  </CardDescription>
+                </Card>
+
+                {/* Visão */}
+                <Card variant="solid" className="p-8 flex flex-col justify-start h-full text-left transition-all duration-200 border-[var(--border-light)] bg-[var(--surface-secondary)] rounded-2xl relative overflow-hidden shadow-md">
+                  <div className="w-12 h-12 rounded-xl bg-[var(--brand-cyan)]/10 border border-[var(--brand-cyan)]/20 flex items-center justify-center text-[var(--brand-cyan)] mb-6 shrink-0">
+                    <Eye className="w-6 h-6" aria-hidden="true" />
+                  </div>
+                  <CardTitle as="h3" className="text-white text-2xl font-medium mb-3">
+                    {siteContent.about.purposeSection.vision.title}
+                  </CardTitle>
+                  <CardDescription className="text-[var(--gray-secondary)] type-body leading-relaxed">
+                    {siteContent.about.purposeSection.vision.description}
+                  </CardDescription>
+                </Card>
+              </div>
+
+              {/* Valores Subheader & Grid */}
+              <div>
+                <h3 className="text-white text-xl font-medium text-left mb-8 pb-3 border-b border-[var(--border-subtle)] flex items-center gap-3">
+                  <span className="w-2 h-2 rounded-full bg-[var(--brand-cyan)]" />
+                  {siteContent.about.purposeSection.valuesTitle}
+                </h3>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+                  {siteContent.about.purposeSection.values.map((val, idx) => {
+                    const iconsMap = [
+                      ShieldCheck,
+                      UsersRound,
+                      Lightbulb,
+                      CircleCheckBig,
+                      Handshake
+                    ];
+                    const IconComp = iconsMap[idx] || ShieldCheck;
+
+                    return (
+                      <Card 
+                        key={idx} 
+                        variant="solid" 
+                        className="p-6 md:p-8 flex flex-col items-start text-left h-full transition-all duration-200 border-[var(--border-light)] bg-[var(--surface-secondary)] rounded-2xl"
+                      >
+                        <div className="w-10 h-10 rounded-xl bg-[var(--brand-cyan)]/10 border border-[var(--brand-cyan)]/20 flex items-center justify-center text-[var(--brand-cyan)] mb-5 shrink-0">
+                          <IconComp className="w-5 h-5" aria-hidden="true" />
+                        </div>
+                        <CardTitle as="h3" className="text-white mb-2 font-medium type-card-title">
+                          {val.title}
+                        </CardTitle>
+                        <CardDescription className="text-[var(--gray-muted)] type-body-small leading-relaxed">
+                          {val.description}
+                        </CardDescription>
+                      </Card>
+                    );
+                  })}
                 </div>
               </div>
             </AnimatedSection>
