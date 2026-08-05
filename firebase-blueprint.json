@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "Content": {
+      "title": "Content",
+      "description": "Conteúdo editorial administrável da +Seven",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "slug": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "published"
+          ]
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "coverImage": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "publishedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "authorUid": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "category",
+        "summary",
+        "body",
+        "status",
+        "featured",
+        "coverImage",
+        "createdAt",
+        "updatedAt",
+        "publishedAt",
+        "authorUid"
+      ]
+    }
+  },
+  "firestore": {
+    "/contents/{contentId}": {
+      "schema": {
+        "$ref": "#/entities/Content"
+      },
+      "description": "Conteúdos editoriais gerenciados pelo painel administrativo"
+    }
+  }
+}

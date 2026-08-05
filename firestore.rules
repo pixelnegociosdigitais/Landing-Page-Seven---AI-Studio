@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+        (
+          request.auth.uid == 'KIdKlLAmMCSsDjrMRdGbVlcymRZ2' ||
+          request.auth.uid == 'D1AQB8Hjmzf3ZUVxtdvwSueVhKf1'
+        );
+    }
+
+    match /contents/{contentId} {
+
+      // Visitantes podem acessar somente conteúdos publicados.
+      // Administradores podem acessar publicados e rascunhos.
+      allow get, list: if isAdmin() ||
+        resource.data.status == 'published';
+
+      // Somente os administradores autorizados podem criar,
+      // alterar ou excluir conteúdos.
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Todas as outras coleções e documentos permanecem bloqueados.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
