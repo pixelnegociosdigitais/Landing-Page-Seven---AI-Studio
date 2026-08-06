@@ -7,6 +7,7 @@ import {
   deleteDoc,
   query,
   orderBy,
+  where,
   serverTimestamp,
   Timestamp,
 } from 'firebase/firestore';
@@ -14,6 +15,44 @@ import { db } from '../lib/firebase';
 import { ContentItem, ContentInput } from '../types/content';
 
 const COLLECTION_NAME = 'contents';
+
+function getTimestampMillis(value: Timestamp | null): number {
+  return value?.toMillis?.() ?? 0;
+}
+
+export async function listPublishedContents(): Promise<ContentItem[]> {
+  const contentsRef = collection(db, COLLECTION_NAME);
+  const q = query(contentsRef, where('status', '==', 'published'));
+  const snapshot = await getDocs(q);
+
+  const items: ContentItem[] = [];
+  snapshot.forEach((docSnap) => {
+    const data = docSnap.data();
+    items.push({
+      id: docSnap.id,
+      title: data.title || '',
+      category: data.category || 'EDUCAÇÃO',
+      description: data.description || '',
+      content: data.content || '',
+      readTime: data.readTime || '',
+      status: data.status || 'published',
+      featured: Boolean(data.featured),
+      createdAt: data.createdAt instanceof Timestamp ? data.createdAt : null,
+      updatedAt: data.updatedAt instanceof Timestamp ? data.updatedAt : null,
+      publishedAt: data.publishedAt instanceof Timestamp ? data.publishedAt : null,
+      createdByUid: data.createdByUid || '',
+      updatedByUid: data.updatedByUid || '',
+    });
+  });
+
+  items.sort((a, b) => {
+    const timeA = getTimestampMillis(a.updatedAt) || getTimestampMillis(a.createdAt);
+    const timeB = getTimestampMillis(b.updatedAt) || getTimestampMillis(b.createdAt);
+    return timeB - timeA;
+  });
+
+  return items;
+}
 
 export async function listAdminContents(): Promise<ContentItem[]> {
   const contentsRef = collection(db, COLLECTION_NAME);

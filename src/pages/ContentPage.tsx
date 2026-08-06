@@ -1,21 +1,59 @@
-import { useState, useEffect } from 'react';
-import { Search, BookOpen, Puzzle, Sparkles, ArrowRight, CheckCircle, AlertCircle, X, ChevronRight } from 'lucide-react';
-import { siteContent, ContentItem } from '../content/siteContent';
+import { useState, useEffect, useCallback } from 'react';
+import { Search, BookOpen, Puzzle, Sparkles, ArrowRight, CheckCircle, AlertCircle, X, ChevronRight, RefreshCw } from 'lucide-react';
+import { siteContent } from '../content/siteContent';
 import { siteImages } from '../content/imageAssets';
 import AnimatedSection from '../components/AnimatedSection';
 import SEO from '../components/SEO';
 import { Container, Section, Button, ButtonLink, Card, Badge } from '../components/ui';
+import { listPublishedContents } from '../services/contentService';
+import { listActiveContentCategories } from '../services/contentCategoryService';
+import { ContentItem } from '../types/content';
+import { ContentCategoryItem } from '../types/contentCategory';
 
 export default function ContentPage() {
+  const [contents, setContents] = useState<ContentItem[]>([]);
+  const [categories, setCategories] = useState<ContentCategoryItem[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isError, setIsError] = useState<boolean>(false);
+
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<'TODOS' | 'EDUCAÇÃO' | 'EMPRESAS' | 'FORMAÇÕES'>('TODOS');
+  const [selectedCategory, setSelectedCategory] = useState<string>('TODOS');
   
   // Newsletter state
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
 
   // Reading Modal state
-  const [activeArticle, setActiveArticle] = useState<{ title: string; category: string; body: string } | null>(null);
+  const [activeArticle, setActiveArticle] = useState<ContentItem | null>(null);
+
+  const loadData = useCallback(async () => {
+    setIsLoading(true);
+    setIsError(false);
+    try {
+      const [fetchedContents, fetchedCategories] = await Promise.all([
+        listPublishedContents(),
+        listActiveContentCategories(),
+      ]);
+      setContents(fetchedContents);
+      setCategories(fetchedCategories);
+
+      // If selectedCategory is not 'TODOS' and not in fetched active categories, reset to 'TODOS'
+      setSelectedCategory((prev) => {
+        if (prev === 'TODOS') return 'TODOS';
+        const exists = fetchedCategories.some((cat) => cat.name === prev);
+        return exists ? prev : 'TODOS';
+      });
+    } catch (err) {
+      console.error('Erro ao carregar conteúdos públicos:', err);
+      setIsError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   // Close modal on escape key for keyboard accessibility
   useEffect(() => {
@@ -27,21 +65,22 @@ export default function ContentPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeArticle]);
 
-  // Combine featured and recent content into a single searchable list
-  const allContents: ContentItem[] = [
-    {
-      id: siteContent.contentPage.featured.id,
-      category: siteContent.contentPage.featured.category,
-      title: siteContent.contentPage.featured.title,
-      description: siteContent.contentPage.featured.description,
-      readTime: siteContent.contentPage.featured.readTime
-    },
-    ...siteContent.contentPage.recent
-  ];
+  // Featured item logic
+  const featuredContents = contents.filter((item) => item.featured);
+  const featuredItem = featuredContents.length > 0 ? featuredContents[0] : null;
 
-  // Filter logic
-  const filteredContents = allContents.filter((item) => {
+  // Featured card appears only when no search query and 'TODOS' selected
+  const showFeaturedCard = featuredItem !== null && searchQuery.trim() === '' && selectedCategory === 'TODOS';
+
+  // Base grid items: if featured card is shown, remove the featuredItem to prevent visual duplication
+  const baseGridItems = showFeaturedCard
+    ? contents.filter((item) => item.id !== featuredItem.id)
+    : contents;
+
+  // Filter grid items by search and category
+  const filteredContents = baseGridItems.filter((item) => {
     const matchesSearch =
+      searchQuery.trim() === '' ||
       item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.description.toLowerCase().includes(searchQuery.toLowerCase());
     
@@ -70,30 +109,10 @@ export default function ContentPage() {
       type: 'success',
       message: 'Inscrição validada! A integração do serviço de envio SMTP será conectada posteriormente.'
     });
-    // Honest submission: do NOT clear the email input as there is no backend storage active yet
   };
 
-  const handleOpenArticle = (item: any) => {
-    let bodyText = '';
-    if (item.category === 'EDUCAÇÃO') {
-      bodyText = `A implementação das Leis 10.639/03 e 11.645/08 representa um marco fundamental para o avanço de uma educação verdadeiramente democrática, inclusiva e integradora no Brasil.\n\n` +
-                 `Ao tornar obrigatório o ensino da história e cultura afro-brasileira e indígena nas redes públicas e privadas, a legislação impõe não apenas uma adequação de grade, mas convoca os educadores a reverem profundamente suas abordagens bibliográficas e referências teóricas cotidianas.\n\n` +
-                 `Na +Seven, defendemos que a educação antirracista não se resume a datas comemorativas estanques ou palestras isoladas de calendário. Ela exige planejamento continuado, curadoria crítica de materiais e metodologias que incentivem a empatia, o respeito integral e o reconhecimento das diversas matrizes de conhecimento que erguem nossa nação.`;
-    } else if (item.category === 'EMPRESAS') {
-      bodyText = `O planejamento estratégico costuma ser visto erroneamente como um privilégio exclusivo de grandes corporações mundiais.\n\n` +
-                 `Contudo, para Microempreendedores Individuais (MEIs) e Micro e Pequenas Empresas (MPEs), definir objetivos realistas e estruturar processos internos básicos é o principal escudo contra mortalidade comercial precoce.\n\n` +
-                 `Organizar fluxos de caixa simples, diagnosticar o perfil do cliente ideal de maneira recorrente e documentar processos de venda primários poupam tempo e capital, permitindo que a liderança tome decisões de crescimento com previsibilidade e segurança robusta.`;
-    } else {
-      bodyText = `A liderança eficaz em sistemas de ensino modernos passa obrigatoriamente pelo desenvolvimento humano e acolhimento das equipes docentes.\n\n` +
-                 `Gestores escolares que promovem espaços colaborativos autênticos, realizam escutas empáticas sistemáticas e apoiam a formação profissional continuada das suas equipes colhem resultados de aprendizagem muito mais sustentáveis.\n\n` +
-                 `A +Seven constrói programas específicos para coordenadores e diretores escolares estabelecerem canais de mediação saudáveis, otimizando o clima institucional e reduzindo expressivamente os níveis de estresse pedagógico acumulado.`;
-    }
-
-    setActiveArticle({
-      title: item.title,
-      category: item.category,
-      body: bodyText
-    });
+  const handleOpenArticle = (item: ContentItem) => {
+    setActiveArticle(item);
   };
 
   return (
@@ -187,7 +206,7 @@ export default function ContentPage() {
         {/* ==================================================
             2. CONTEÚDO EM DESTAQUE
             ================================================== */}
-        {selectedCategory === 'TODOS' && searchQuery === '' && (
+        {!isLoading && !isError && showFeaturedCard && featuredItem && (
           <Section className="py-14 md:py-20 lg:py-24 border-b border-[var(--border-subtle)]">
             <Container size="xl">
               <AnimatedSection>
@@ -202,28 +221,28 @@ export default function ContentPage() {
                   <div className="lg:col-span-6 flex flex-col justify-between gap-6 text-left order-2 lg:order-1 h-full">
                     <div className="flex flex-col gap-4">
                       <Badge variant="neutral" className="max-w-max border border-[var(--brand-cyan)]/20 text-[var(--brand-cyan)] bg-[var(--brand-cyan)]/5">
-                        {siteContent.contentPage.featured.category}
+                        {featuredItem.category}
                       </Badge>
                       
                       <h3 className="text-white type-section-title text-2xl lg:text-3xl leading-snug">
-                        {siteContent.contentPage.featured.title}
+                        {featuredItem.title}
                       </h3>
                       
                       <p className="text-[var(--gray-secondary)] type-body leading-relaxed">
-                        {siteContent.contentPage.featured.description} Compreenda como estruturar de maneira responsável os currículos e dinâmicas pedagógicas voltadas à equidade racial nas redes escolares.
+                        {featuredItem.description}
                       </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[var(--border-light)]">
                       <Button
-                        onClick={() => handleOpenArticle(siteContent.contentPage.featured)}
+                        onClick={() => handleOpenArticle(featuredItem)}
                         variant="primary"
                         size="md"
                         rightIcon={<ArrowRight className="w-4 h-4" />}
                       >
                         Ler conteúdo completo
                       </Button>
-                      <span className="text-[var(--gray-muted)] type-caption">{siteContent.contentPage.featured.readTime}</span>
+                      <span className="text-[var(--gray-muted)] type-caption">{featuredItem.readTime}</span>
                     </div>
                   </div>
 
@@ -278,47 +297,81 @@ export default function ContentPage() {
                 </div>
               </div>
 
-              {/* Filter pills navigation block */}
+              {/* Dynamic Filter pills navigation block */}
               <div className="flex flex-wrap items-center gap-2 mb-10 text-left">
-                {(['TODOS', 'EDUCAÇÃO', 'EMPRESAS', 'FORMAÇÕES'] as const).map((cat) => (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('TODOS')}
+                  aria-pressed={selectedCategory === 'TODOS'}
+                  className={`px-4 py-2 rounded-full border text-xs transition-all cursor-pointer type-eyebrow outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-cyan)] ${
+                    selectedCategory === 'TODOS'
+                      ? 'bg-[var(--brand-cyan)]/10 border-[var(--brand-cyan)] text-[var(--brand-cyan)] shadow-sm'
+                      : 'bg-white/5 border-[var(--border-light)] text-[var(--gray-secondary)] hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  Todos os artigos
+                </button>
+                {categories.map((catItem) => (
                   <button
-                    key={cat}
+                    key={catItem.id}
                     type="button"
-                    onClick={() => setSelectedCategory(cat)}
-                    aria-pressed={selectedCategory === cat}
+                    onClick={() => setSelectedCategory(catItem.name)}
+                    aria-pressed={selectedCategory === catItem.name}
                     className={`px-4 py-2 rounded-full border text-xs transition-all cursor-pointer type-eyebrow outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-cyan)] ${
-                      selectedCategory === cat
+                      selectedCategory === catItem.name
                         ? 'bg-[var(--brand-cyan)]/10 border-[var(--brand-cyan)] text-[var(--brand-cyan)] shadow-sm'
                         : 'bg-white/5 border-[var(--border-light)] text-[var(--gray-secondary)] hover:text-white hover:bg-white/10'
                     }`}
                   >
-                    {cat === 'TODOS' ? 'Todos os artigos' : cat.charAt(0) + cat.slice(1).toLowerCase()}
+                    {catItem.name}
                   </button>
                 ))}
               </div>
 
-              {/* Grid or Empty State rendering */}
-              {filteredContents.length === 0 ? (
-                <div role="status" className="text-center py-12 border border-dashed border-[var(--border-light)] rounded-2xl max-w-md mx-auto bg-[var(--surface-secondary)]">
+              {/* State handling: Loading, Error, Empty, or Content Grid */}
+              {isLoading ? (
+                <div role="status" className="text-center py-12 border border-dashed border-[var(--border-light)] rounded-2xl max-w-md mx-auto bg-[var(--surface-secondary)] p-6">
+                  <div className="w-8 h-8 border-2 border-[var(--brand-cyan)] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+                  <p className="text-white text-base font-medium">Carregando conteúdos...</p>
+                </div>
+              ) : isError ? (
+                <div role="alert" className="text-center py-12 border border-dashed border-red-500/30 rounded-2xl max-w-md mx-auto bg-[var(--surface-secondary)] p-6">
+                  <AlertCircle className="w-8 h-8 text-red-400 mx-auto mb-3" />
+                  <p className="text-white text-base font-medium mb-1">Não foi possível carregar os conteúdos.</p>
+                  <p className="text-[var(--gray-muted)] type-body-small mb-4">Verifique sua conexão e tente novamente.</p>
+                  <Button
+                    onClick={loadData}
+                    variant="secondary"
+                    size="sm"
+                    rightIcon={<RefreshCw className="w-4 h-4" />}
+                    className="border border-[var(--border-light)] bg-white/5 hover:bg-white/10"
+                  >
+                    Tentar novamente
+                  </Button>
+                </div>
+              ) : contents.length === 0 ? (
+                <div role="status" className="text-center py-12 border border-dashed border-[var(--border-light)] rounded-2xl max-w-md mx-auto bg-[var(--surface-secondary)] p-6">
+                  <AlertCircle className="w-8 h-8 text-[var(--gray-muted)] mx-auto mb-3" />
+                  <p className="text-white text-base font-medium mb-1">Nenhum conteúdo publicado no momento.</p>
+                  <p className="text-[var(--gray-muted)] type-body-small">Novos materiais serão disponibilizados em breve.</p>
+                </div>
+              ) : filteredContents.length === 0 ? (
+                <div role="status" className="text-center py-12 border border-dashed border-[var(--border-light)] rounded-2xl max-w-md mx-auto bg-[var(--surface-secondary)] p-6">
                   <AlertCircle className="w-8 h-8 text-[var(--gray-muted)] mx-auto mb-3" />
                   <p className="text-white text-base font-medium mb-1">Nenhum conteúdo disponível nesta categoria</p>
-                  <p className="text-[var(--gray-muted)] type-body-small px-4">Experimente ajustar sua busca ou selecionar outra categoria.</p>
+                  <p className="text-[var(--gray-muted)] type-body-small px-4 mb-4">Experimente ajustar sua busca ou selecionar outra categoria.</p>
                   <Button
                     onClick={() => { setSearchQuery(''); setSelectedCategory('TODOS'); }}
                     variant="secondary"
                     size="sm"
-                    className="mt-4 border border-[var(--border-light)] bg-white/5 hover:bg-white/10"
+                    className="border border-[var(--border-light)] bg-white/5 hover:bg-white/10"
                   >
                     Limpar filtros
                   </Button>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch">
-                  {/* Smartly prevent duplicating featured post when showing general recent cards */}
-                  {(searchQuery === '' && selectedCategory === 'TODOS'
-                    ? siteContent.contentPage.recent
-                    : filteredContents
-                  ).map((item) => (
+                  {filteredContents.map((item) => (
                     <button
                       key={item.id}
                       type="button"
@@ -516,16 +569,19 @@ export default function ContentPage() {
 
             {/* Scrollable Body */}
             <div className="overflow-y-auto pr-2 text-left flex-1 scrollbar-thin">
-              {activeArticle.body.split('\n\n').map((para, i) => (
-                <p key={i} className="text-[var(--gray-secondary)] type-body mb-4 leading-relaxed">
-                  {para}
-                </p>
-              ))}
+              {(activeArticle.content?.trim() || activeArticle.description?.trim() || '')
+                .split(/\n\s*\n/)
+                .filter(Boolean)
+                .map((para, i) => (
+                  <p key={i} className="text-[var(--gray-secondary)] type-body mb-4 leading-relaxed whitespace-pre-line">
+                    {para}
+                  </p>
+                ))}
             </div>
 
             {/* Footer actions */}
             <div className="border-t border-white/10 pt-4 mt-4 flex items-center justify-between">
-              <span className="text-[var(--gray-muted)] type-caption">Leitura continuada • +Seven</span>
+              <span className="text-[var(--gray-muted)] type-caption">{activeArticle.readTime} • +Seven</span>
               <ButtonLink
                 to="/contato"
                 variant="primary"
