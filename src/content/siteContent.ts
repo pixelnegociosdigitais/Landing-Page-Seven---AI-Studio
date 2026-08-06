@@ -5,16 +5,6 @@ export interface SolutionCard {
   iconName: string;
 }
 
-export interface ContentItem {
-  id: string;
-  category: 'EDUCAÇÃO' | 'EMPRESAS' | 'FORMAÇÕES' | 'MATERIAIS';
-  title: string;
-  description: string;
-  readTime?: string;
-  imageUrl?: string;
-  date?: string;
-}
-
 export interface FAQItem {
   question: string;
   answer: string;
@@ -178,36 +168,6 @@ export const siteContent = {
       highlight: "transformar.",
       description: "Ideias, materiais e orientações sobre educação, gestão e desenvolvimento."
     },
-    featured: {
-      id: "featured-1",
-      category: "EDUCAÇÃO" as const,
-      title: "Educação antirracista: da legislação à prática",
-      description: "Como aplicar as Leis 10.639/03 e 11.645/08 com clareza, respeito e propósito.",
-      readTime: "8 min de leitura"
-    },
-    recent: [
-      {
-        id: "recent-1",
-        category: "EMPRESAS" as const,
-        title: "Planejamento estratégico para pequenos negócios",
-        description: "Como definir objetivos claros e organizar os processos para um crescimento sustentável.",
-        readTime: "6 min de leitura"
-      },
-      {
-        id: "recent-2",
-        category: "EDUCAÇÃO" as const,
-        title: "Liderança humanizada nas escolas",
-        description: "Práticas de gestão escolar focadas no acolhimento, desenvolvimento de pessoas e empatia.",
-        readTime: "6 min de leitura"
-      },
-      {
-        id: "recent-3",
-        category: "FORMAÇÕES" as const,
-        title: "Gestão escolar eficiente: por onde começar",
-        description: "Ferramentas essenciais para coordenadores e diretores organizarem o dia a dia pedagógico.",
-        readTime: "7 min de leitura"
-      }
-    ] as ContentItem[],
     materials: [
       {
         id: "mat-1",
