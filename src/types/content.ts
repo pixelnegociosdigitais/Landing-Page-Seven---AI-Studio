@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase/firestore';
 
-export type ContentCategory = 'EDUCAÇÃO' | 'EMPRESAS' | 'FORMAÇÕES';
+export type ContentCategory = string;
 export type ContentStatus = 'draft' | 'published';
 
 export interface ContentItem {

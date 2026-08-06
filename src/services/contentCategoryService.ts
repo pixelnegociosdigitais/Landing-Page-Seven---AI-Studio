@@ -7,6 +7,7 @@ import {
   updateDoc,
   query,
   orderBy,
+  where,
   serverTimestamp,
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -100,4 +101,27 @@ export async function toggleContentCategoryActive(
     updatedAt: serverTimestamp(),
     updatedByUid: adminUid,
   });
+}
+
+export async function listActiveContentCategories(): Promise<ContentCategoryItem[]> {
+  const q = query(
+    collection(db, COLLECTION_NAME),
+    where('active', '==', true)
+  );
+  const snapshot = await getDocs(q);
+  const items = snapshot.docs.map((docSnap) => {
+    const data = docSnap.data();
+    return {
+      id: docSnap.id,
+      name: data.name || '',
+      slug: data.slug || docSnap.id,
+      active: Boolean(data.active),
+      createdAt: data.createdAt || null,
+      updatedAt: data.updatedAt || null,
+      createdByUid: data.createdByUid || '',
+      updatedByUid: data.updatedByUid || '',
+    } as ContentCategoryItem;
+  });
+
+  return items.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 }

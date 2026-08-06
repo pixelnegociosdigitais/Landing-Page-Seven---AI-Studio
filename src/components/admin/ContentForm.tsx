@@ -1,6 +1,9 @@
-import React, { useState, FormEvent } from 'react';
-import { Loader2, AlertCircle, Save, X } from 'lucide-react';
+import React, { useState, useEffect, useCallback, FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { Loader2, AlertCircle, Save, X, RefreshCw, Tag } from 'lucide-react';
 import { ContentItem, ContentInput, ContentCategory, ContentStatus } from '../../types/content';
+import { ContentCategoryItem } from '../../types/contentCategory';
+import { listActiveContentCategories } from '../../services/contentCategoryService';
 
 interface ContentFormProps {
   initialData?: ContentItem | null;
@@ -17,7 +20,7 @@ export default function ContentForm({
 }: ContentFormProps) {
   const [title, setTitle] = useState(initialData?.title || '');
   const [category, setCategory] = useState<ContentCategory>(
-    initialData?.category || 'EDUCAÇÃO'
+    initialData?.category || ''
   );
   const [description, setDescription] = useState(initialData?.description || '');
   const [content, setContent] = useState(initialData?.content || '');
@@ -25,11 +28,64 @@ export default function ContentForm({
   const [status, setStatus] = useState<ContentStatus>(initialData?.status || 'draft');
   const [featured, setFeatured] = useState(initialData?.featured || false);
 
+  const [categories, setCategories] = useState<ContentCategoryItem[]>([]);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(true);
+  const [categoriesError, setCategoriesError] = useState<string | null>(null);
+
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const fetchCategories = useCallback(async () => {
+    setIsLoadingCategories(true);
+    setCategoriesError(null);
+    try {
+      const activeList = await listActiveContentCategories();
+      setCategories(activeList);
+    } catch (err) {
+      console.error('Erro ao carregar categorias ativas:', err);
+      setCategoriesError('Não foi possível carregar as categorias.');
+    } finally {
+      setIsLoadingCategories(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCategories();
+  }, [fetchCategories]);
+
+  // Determine if initialData.category is an inactive category that should be preserved in options during editing
+  const isInitialCategoryInactive =
+    Boolean(initialData?.category) &&
+    !isLoadingCategories &&
+    !categoriesError &&
+    !categories.some((c) => c.name === initialData?.category);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+
+    if (isLoadingCategories) {
+      setErrorMessage('Aguarde o carregamento das categorias.');
+      return;
+    }
+
+    if (categoriesError) {
+      setErrorMessage('Não foi possível carregar as categorias.');
+      return;
+    }
+
+    const trimmedCategory = category.trim();
+    if (!trimmedCategory) {
+      setErrorMessage('Selecione uma categoria válida.');
+      return;
+    }
+
+    // Category validation: must be an active category OR the existing initialData category
+    const isActiveVal = categories.some((c) => c.name === trimmedCategory);
+    const isInitialVal = initialData?.category === trimmedCategory;
+    if (!isActiveVal && !isInitialVal) {
+      setErrorMessage('Selecione uma categoria válida.');
+      return;
+    }
 
     const trimmedTitle = title.trim();
     const trimmedDescription = description.trim();
@@ -58,7 +114,7 @@ export default function ContentForm({
 
     const input: ContentInput = {
       title: trimmedTitle,
-      category,
+      category: trimmedCategory,
       description: trimmedDescription,
       content: trimmedContent,
       readTime: trimmedReadTime,
@@ -133,17 +189,85 @@ export default function ContentForm({
             >
               Categoria *
             </label>
-            <select
-              id="content-category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value as ContentCategory)}
-              disabled={isSaving}
-              className="w-full px-4 py-3 bg-[var(--surface-primary)] border border-[var(--border-subtle)] focus:border-[var(--brand-cyan)] focus:ring-1 focus:ring-[var(--brand-cyan)] rounded-xl text-sm text-white outline-none transition-all disabled:opacity-50"
-            >
-              <option value="EDUCAÇÃO">EDUCAÇÃO</option>
-              <option value="EMPRESAS">EMPRESAS</option>
-              <option value="FORMAÇÕES">FORMAÇÕES</option>
-            </select>
+
+            {isLoadingCategories ? (
+              <select
+                id="content-category"
+                disabled
+                className="w-full px-4 py-3 bg-[var(--surface-primary)] border border-[var(--border-subtle)] rounded-xl text-sm text-[var(--text-tertiary)] outline-none opacity-60 cursor-not-allowed"
+              >
+                <option value="">Carregando categorias...</option>
+              </select>
+            ) : categoriesError ? (
+              <div className="space-y-2">
+                <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center justify-between text-xs text-red-300">
+                  <span>{categoriesError}</span>
+                  <button
+                    type="button"
+                    onClick={fetchCategories}
+                    className="px-2.5 py-1 bg-red-500/20 hover:bg-red-500/30 text-white rounded-lg transition-colors flex items-center gap-1 text-xs font-medium shrink-0 ml-2"
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    <span>Tentar novamente</span>
+                  </button>
+                </div>
+                <select
+                  id="content-category"
+                  disabled
+                  className="w-full px-4 py-3 bg-[var(--surface-primary)] border border-[var(--border-subtle)] rounded-xl text-sm text-[var(--text-tertiary)] outline-none opacity-60 cursor-not-allowed"
+                >
+                  <option value="">Erro ao carregar categorias</option>
+                </select>
+              </div>
+            ) : categories.length === 0 && !isInitialCategoryInactive ? (
+              <div className="space-y-2">
+                <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl space-y-1.5 text-xs text-amber-200">
+                  <p className="font-semibold text-amber-300">Nenhuma categoria ativa disponível.</p>
+                  <p className="text-[11px] text-amber-200/80">
+                    Cadastre ou ative uma categoria antes de criar um conteúdo.
+                  </p>
+                  <Link
+                    to="/admin/categorias"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--brand-cyan)] hover:underline pt-0.5"
+                  >
+                    <Tag className="w-3 h-3" />
+                    <span>Gerenciar categorias</span>
+                  </Link>
+                </div>
+                <select
+                  id="content-category"
+                  disabled
+                  className="w-full px-4 py-3 bg-[var(--surface-primary)] border border-[var(--border-subtle)] rounded-xl text-sm text-[var(--text-tertiary)] outline-none opacity-60 cursor-not-allowed"
+                >
+                  <option value="">Nenhuma categoria disponível</option>
+                </select>
+              </div>
+            ) : (
+              <select
+                id="content-category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                disabled={isSaving}
+                required
+                className="w-full px-4 py-3 bg-[var(--surface-primary)] border border-[var(--border-subtle)] focus:border-[var(--brand-cyan)] focus:ring-1 focus:ring-[var(--brand-cyan)] rounded-xl text-sm text-white outline-none transition-all disabled:opacity-50"
+              >
+                {!category && <option value="">Selecione uma categoria</option>}
+
+                {/* Inactive initial category option for editing */}
+                {isInitialCategoryInactive && (
+                  <option value={initialData!.category}>
+                    {initialData!.category} (inativa)
+                  </option>
+                )}
+
+                {/* Active categories list */}
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.name}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div>
@@ -263,7 +387,12 @@ export default function ContentForm({
 
           <button
             type="submit"
-            disabled={isSaving}
+            disabled={
+              isSaving ||
+              isLoadingCategories ||
+              Boolean(categoriesError) ||
+              (categories.length === 0 && !isInitialCategoryInactive)
+            }
             className="px-6 py-2.5 bg-[var(--brand-cyan)] hover:bg-[#32c9f5] text-[#0D0F14] font-semibold rounded-xl text-sm transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-[var(--brand-cyan)]/10"
           >
             {isSaving ? (
