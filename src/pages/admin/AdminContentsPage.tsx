@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Clock,
   Loader2,
+  Tag,
 } from 'lucide-react';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
 import BrandLogo from '../../components/BrandLogo';
@@ -151,6 +152,14 @@ export default function AdminContentsPage() {
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Painel</span>
+            </Link>
+
+            <Link
+              to="/admin/categorias"
+              className="h-10 px-3.5 bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <Tag className="w-4 h-4 text-[var(--brand-cyan)]" />
+              <span>Categorias</span>
             </Link>
 
             {!isFormOpen && (

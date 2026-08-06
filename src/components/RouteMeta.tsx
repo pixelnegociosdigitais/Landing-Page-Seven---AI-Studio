@@ -183,6 +183,26 @@ const routesConfig: Record<string, RouteData> = {
     twitterImage: 'https://www.maisseven.com.br/assets/images/site/hero-home.webp',
     twitterImageAlt: 'Gerenciamento de Conteúdos +Seven'
   },
+  '/admin/categorias': {
+    title: 'Gerenciamento de Categorias | +Seven',
+    description: 'Gerenciamento de categorias de conteúdos da +Seven.',
+    canonical: 'https://www.maisseven.com.br/admin/categorias',
+    robots: 'noindex,nofollow',
+    ogType: 'website',
+    ogLocale: 'pt_BR',
+    ogSiteName: '+Seven',
+    ogUrl: 'https://www.maisseven.com.br/admin/categorias',
+    ogImage: 'https://www.maisseven.com.br/assets/images/site/hero-home.webp',
+    ogImageWidth: '1402',
+    ogImageHeight: '1122',
+    ogImageType: 'image/webp',
+    ogImageAlt: 'Gerenciamento de Categorias +Seven',
+    twitterCard: 'summary_large_image',
+    twitterTitle: 'Gerenciamento de Categorias | +Seven',
+    twitterDescription: 'Gerenciamento de categorias de conteúdos da +Seven.',
+    twitterImage: 'https://www.maisseven.com.br/assets/images/site/hero-home.webp',
+    twitterImageAlt: 'Gerenciamento de Categorias +Seven'
+  },
   '/politica-de-privacidade': {
     title: 'Política de Privacidade | +Seven',
     description: 'Saiba como a +Seven lida com a segurança dos seus dados pessoais em conformidade com as diretrizes da LGPD.',

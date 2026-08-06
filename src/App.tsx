@@ -24,6 +24,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
 const AdminContentsPage = lazy(() => import('./pages/admin/AdminContentsPage'));
+const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'));
 
 function RouteFallback() {
   return (
@@ -115,6 +116,14 @@ export default function App() {
               element={
                 <ProtectedAdminRoute>
                   <AdminContentsPage />
+                </ProtectedAdminRoute>
+              }
+            />
+            <Route
+              path="/admin/categorias"
+              element={
+                <ProtectedAdminRoute>
+                  <AdminCategoriesPage />
                 </ProtectedAdminRoute>
               }
             />

@@ -1,5 +1,5 @@
 import { useNavigate, Link } from 'react-router-dom';
-import { LogOut, ShieldCheck, FileText, ArrowRight } from 'lucide-react';
+import { LogOut, ShieldCheck, FileText, Tag, ArrowRight } from 'lucide-react';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
 import BrandLogo from '../../components/BrandLogo';
 
@@ -58,29 +58,55 @@ export default function AdminDashboardPage() {
             </p>
           </div>
 
-          {/* Quick Access Module Card */}
-          <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/10 text-left space-y-4 hover:border-[var(--brand-cyan)]/40 transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-[var(--brand-cyan)]/10 text-[var(--brand-cyan)]">
-                <FileText className="w-5 h-5" />
+          {/* Quick Access Module Cards */}
+          <div className="space-y-4">
+            <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/10 text-left space-y-4 hover:border-[var(--brand-cyan)]/40 transition-colors">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-[var(--brand-cyan)]/10 text-[var(--brand-cyan)]">
+                  <FileText className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base font-semibold text-white">
+                    Gerenciamento de Conteúdos
+                  </h2>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Crie, edite, publique e exclua os materiais da coleção contents no Firestore.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-base font-semibold text-white">
-                  Gerenciamento de Conteúdos
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Crie, edite, publique e exclua os materiais da coleção contents no Firestore.
-                </p>
-              </div>
+
+              <Link
+                to="/admin/conteudos"
+                className="w-full py-3 px-4 bg-[var(--brand-cyan)] hover:bg-[#32c9f5] text-[#0D0F14] font-semibold rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-[var(--brand-cyan)]/10"
+              >
+                <span>Gerenciar conteúdos</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
 
-            <Link
-              to="/admin/conteudos"
-              className="w-full py-3 px-4 bg-[var(--brand-cyan)] hover:bg-[#32c9f5] text-[#0D0F14] font-semibold rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-[var(--brand-cyan)]/10"
-            >
-              <span>Gerenciar conteúdos</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/10 text-left space-y-4 hover:border-[var(--brand-cyan)]/40 transition-colors">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-[var(--brand-cyan)]/10 text-[var(--brand-cyan)]">
+                  <Tag className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base font-semibold text-white">
+                    Gerenciamento de Categorias
+                  </h2>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Cadastre, ative e desative as categorias de conteúdos no Firestore.
+                  </p>
+                </div>
+              </div>
+
+              <Link
+                to="/admin/categorias"
+                className="w-full py-3 px-4 bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold rounded-xl text-sm transition-all flex items-center justify-center gap-2"
+              >
+                <span>Gerenciar categorias</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </main>
