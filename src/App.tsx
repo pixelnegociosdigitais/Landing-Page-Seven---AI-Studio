@@ -5,6 +5,7 @@ import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 import ScrollToTop from './components/ScrollToTop';
 import RouteMeta from './components/RouteMeta';
+import RouteDocumentTitle from './components/RouteDocumentTitle';
 import { AdminAuthProvider } from './contexts/AdminAuthContext';
 import ProtectedAdminRoute from './components/admin/ProtectedAdminRoute';
 
@@ -84,6 +85,7 @@ export default function App() {
   return (
     <AdminAuthProvider>
       <Router>
+        <RouteDocumentTitle />
         <RouteMeta />
         <Suspense fallback={<RouteFallback />}>
           <Routes>
