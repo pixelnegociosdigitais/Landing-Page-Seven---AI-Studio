@@ -1,3 +1,4 @@
+import NewsSection from '../components/NewsSection';
 import PartnersSection from '../components/PartnersSection';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, GraduationCap, Briefcase, Users, CheckCircle2, ChevronRight, Phone } from 'lucide-react';
@@ -333,6 +334,7 @@ export default function HomePage() {
           </Section>
         </AnimatedSection>
 
+        <NewsSection />
         <PartnersSection />
 
       </div>
