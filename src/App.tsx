@@ -26,6 +26,8 @@ const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage')
 const AdminContentsPage = lazy(() => import('./pages/admin/AdminContentsPage'));
 const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'));
 
+const AdminPartnersPage = lazy(() => import('./pages/admin/AdminPartnersPage'));
+
 function RouteFallback() {
   return (
     <div
@@ -127,6 +129,7 @@ export default function App() {
                 </ProtectedAdminRoute>
               }
             />
+            <Route path="/admin/parceiros" element={<ProtectedAdminRoute><AdminPartnersPage /></ProtectedAdminRoute>} />
           </Routes>
         </Suspense>
       </Router>
