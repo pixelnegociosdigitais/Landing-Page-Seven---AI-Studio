@@ -183,6 +183,26 @@ const routesConfig: Record<string, RouteData> = {
     twitterImage: 'https://www.maisseven.com.br/assets/images/site/hero-home.webp',
     twitterImageAlt: 'Gerenciamento de Conteúdos +Seven'
   },
+  '/admin/parceiros': {
+    title: 'Gerenciamento de Parceiros | +Seven',
+    description: 'Gerenciamento de parceiros da +Seven.',
+    canonical: 'https://www.maisseven.com.br/admin/parceiros',
+    robots: 'noindex,nofollow',
+    ogType: 'website',
+    ogLocale: 'pt_BR',
+    ogSiteName: '+Seven',
+    ogUrl: 'https://www.maisseven.com.br/admin/parceiros',
+    ogImage: 'https://www.maisseven.com.br/assets/images/site/hero-home.webp',
+    ogImageWidth: '1402',
+    ogImageHeight: '1122',
+    ogImageType: 'image/webp',
+    ogImageAlt: 'Gerenciamento de Parceiros +Seven',
+    twitterCard: 'summary_large_image',
+    twitterTitle: 'Gerenciamento de Parceiros | +Seven',
+    twitterDescription: 'Gerenciamento de parceiros da +Seven.',
+    twitterImage: 'https://www.maisseven.com.br/assets/images/site/hero-home.webp',
+    twitterImageAlt: 'Gerenciamento de Parceiros +Seven'
+  },
   '/admin/categorias': {
     title: 'Gerenciamento de Categorias | +Seven',
     description: 'Gerenciamento de categorias de conteúdos da +Seven.',
