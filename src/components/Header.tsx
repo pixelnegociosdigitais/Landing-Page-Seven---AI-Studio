@@ -73,6 +73,7 @@ export default function Header() {
     { name: 'Soluções', path: '/solucoes' },
     { name: 'Sobre', path: '/sobre' },
     { name: 'Conteúdos', path: '/conteudos' },
+    { name: 'Notícias', path: '/noticias' },
     { name: 'Contato', path: '/contato' }
   ];
 
@@ -103,7 +104,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-8" aria-label="Menu Principal">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-8" aria-label="Menu Principal">
             {navLinks.map((link) => (
               <NavLink
                 key={link.path}
