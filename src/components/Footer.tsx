@@ -78,6 +78,14 @@ export default function Footer() {
               </li>
               <li>
                 <Link
+                  to="/noticias"
+                  className="text-[var(--text-secondary)] hover:text-[var(--brand-cyan)] type-body-small transition-colors duration-200 focus:outline-none focus:text-[var(--brand-cyan)] focus:ring-1 focus:ring-[var(--brand-cyan)] rounded px-1"
+                >
+                  Notícias
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/contato"
                   className="text-[var(--text-secondary)] hover:text-[var(--brand-cyan)] type-body-small transition-colors duration-200 focus:outline-none focus:text-[var(--brand-cyan)] focus:ring-1 focus:ring-[var(--brand-cyan)] rounded px-1"
                 >

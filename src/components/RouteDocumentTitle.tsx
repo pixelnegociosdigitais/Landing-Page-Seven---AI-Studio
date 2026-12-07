@@ -10,6 +10,9 @@ const TITLE_MAP: Record<string, string> = {
   '/admin/login': 'Login Administrativo | +Seven',
   '/admin': 'Painel Administrativo | +Seven',
   '/admin/conteudos': 'Gerenciamento de Conteúdos | +Seven',
+  '/noticias': 'Notícias | +Seven',
+  '/admin/noticias': 'Gerenciamento de Notícias | +Seven',
+  '/admin/parceiros': 'Gerenciamento de Parceiros | +Seven',
   '/admin/categorias': 'Gerenciamento de Categorias | +Seven',
   '/politica-de-privacidade': 'Política de Privacidade | +Seven',
 };
@@ -20,7 +23,7 @@ export default function RouteDocumentTitle() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const title = TITLE_MAP[pathname] || FALLBACK_TITLE;
+    const title = TITLE_MAP[pathname] || (pathname.startsWith('/noticias/') ? 'Notícias | +Seven' : FALLBACK_TITLE);
     document.title = title;
   }, [pathname]);
 

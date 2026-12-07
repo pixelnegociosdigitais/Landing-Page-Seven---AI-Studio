@@ -26,6 +26,12 @@ const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage')
 const AdminContentsPage = lazy(() => import('./pages/admin/AdminContentsPage'));
 const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'));
 
+const AdminPartnersPage = lazy(() => import('./pages/admin/AdminPartnersPage'));
+
+const NewsPage = lazy(() => import('./pages/NewsPage'));
+const NewsDetailPage = lazy(() => import('./pages/NewsDetailPage'));
+const AdminNewsPage = lazy(() => import('./pages/admin/AdminNewsPage'));
+
 function RouteFallback() {
   return (
     <div
@@ -96,6 +102,8 @@ export default function App() {
               <Route path="/solucoes" element={<SolutionsPage />} />
               <Route path="/sobre" element={<AboutPage />} />
               <Route path="/conteudos" element={<ContentPage />} />
+              <Route path="/noticias" element={<NewsPage />} />
+              <Route path="/noticias/:id" element={<NewsDetailPage />} />
               <Route path="/contato" element={<ContactPage />} />
               <Route path="/politica-de-privacidade" element={<PrivacyPage />} />
               <Route path="*" element={<NotFoundPage />} />
@@ -127,6 +135,8 @@ export default function App() {
                 </ProtectedAdminRoute>
               }
             />
+            <Route path="/admin/noticias" element={<ProtectedAdminRoute><AdminNewsPage /></ProtectedAdminRoute>} />
+            <Route path="/admin/parceiros" element={<ProtectedAdminRoute><AdminPartnersPage /></ProtectedAdminRoute>} />
           </Routes>
         </Suspense>
       </Router>
