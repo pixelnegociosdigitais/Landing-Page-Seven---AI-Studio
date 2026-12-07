@@ -87,7 +87,7 @@ export default function AdminNewsPage(){
     try{await removeNews(n.id);const ok=await cleanup(newsImages(n));setMessage(ok?'Notícia excluída.':'Notícia excluída. Algumas imagens não puderam ser removidas.');await refresh();}
     catch{setMessage('Não foi possível excluir a notícia.');}finally{setBusy(false);}
   }
-  return <div className="min-h-screen bg-[#0D0F14] text-[#F7F8FA]">
+  return <div className="seven-admin min-h-screen bg-[#0D0F14] text-[#F7F8FA]">
     <header className="border-b border-[var(--border-subtle)] bg-[var(--surface-secondary)] p-4"><div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4"><BrandLogo variant="negative" className="max-h-10 w-auto max-w-[220px]"/><Link to="/admin" className={secondary}>Voltar ao painel</Link></div></header>
     <main className="max-w-5xl mx-auto p-4 sm:p-8 space-y-6">
       <div className="flex flex-wrap justify-between items-center gap-4"><h1 className="text-2xl font-semibold">Gerenciamento de notícias</h1>{!open&&<button disabled={busy||loading} className={primary} onClick={()=>start(null)}>Nova notícia</button>}</div>
