@@ -123,13 +123,7 @@ service cloud.firestore {
       ])
       && d.name is string && d.name.size() <= 120
       && d.logoUrl is string
-      && d.logoUrl.matches('^/uploads/partners/[a-f0-9]{32}[.]webp
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
-)
+      && d.logoUrl.matches('^/uploads/partners/[a-f0-9]{32}[.]webp$')
       && d.order is int && d.order >= 0 && d.order <= 9999
       && d.active is bool;
     }
@@ -157,13 +151,7 @@ service cloud.firestore {
       && d.title is string && d.title.size() >= 1 && d.title.size() <= 180
       && d.summary is string && d.summary.size() <= 500
       && d.coverUrl is string
-      && (d.coverUrl == '' || d.coverUrl.matches('^/uploads/news/[a-f0-9]{32}[.]webp
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
-))
+      && (d.coverUrl == '' || d.coverUrl.matches('^/uploads/news/[a-f0-9]{32}[.]webp$'))
       && d.blocks is list && d.blocks.size() <= 80
       && (
         (d.status == 'draft' && d.publishedAt == null)
