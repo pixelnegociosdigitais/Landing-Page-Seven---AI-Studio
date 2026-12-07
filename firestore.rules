@@ -97,6 +97,100 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Shared audit fields for the new modules.
+    function validNewAudit(d) {
+      return d.createdAt == request.time
+        && d.updatedAt == request.time
+        && d.createdByUid == request.auth.uid
+        && d.updatedByUid == request.auth.uid;
+    }
+
+    function validUpdatedAudit(d, old) {
+      return d.createdAt == old.createdAt
+        && d.createdByUid == old.createdByUid
+        && d.updatedAt == request.time
+        && d.updatedByUid == request.auth.uid;
+    }
+
+    function validPartner(d) {
+      return d.keys().hasAll([
+        'name', 'logoUrl', 'order', 'active',
+        'createdAt', 'updatedAt', 'createdByUid', 'updatedByUid'
+      ])
+      && d.keys().hasOnly([
+        'name', 'logoUrl', 'order', 'active',
+        'createdAt', 'updatedAt', 'createdByUid', 'updatedByUid'
+      ])
+      && d.name is string && d.name.size() <= 120
+      && d.logoUrl is string
+      && d.logoUrl.matches('^/uploads/partners/[a-f0-9]{32}[.]webp
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+      && d.order is int && d.order >= 0 && d.order <= 9999
+      && d.active is bool;
+    }
+
+    match /partners/{partnerId} {
+      allow get, list: if isAdmin() || resource.data.active == true;
+      allow create: if isAdmin()
+        && validPartner(request.resource.data)
+        && validNewAudit(request.resource.data);
+      allow update: if isAdmin()
+        && validPartner(request.resource.data)
+        && validUpdatedAudit(request.resource.data, resource.data);
+      allow delete: if isAdmin();
+    }
+
+    function validNews(d) {
+      return d.keys().hasAll([
+        'title', 'summary', 'coverUrl', 'blocks', 'status', 'publishedAt',
+        'createdAt', 'updatedAt', 'createdByUid', 'updatedByUid'
+      ])
+      && d.keys().hasOnly([
+        'title', 'summary', 'coverUrl', 'blocks', 'status', 'publishedAt',
+        'createdAt', 'updatedAt', 'createdByUid', 'updatedByUid'
+      ])
+      && d.title is string && d.title.size() >= 1 && d.title.size() <= 180
+      && d.summary is string && d.summary.size() <= 500
+      && d.coverUrl is string
+      && (d.coverUrl == '' || d.coverUrl.matches('^/uploads/news/[a-f0-9]{32}[.]webp
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+))
+      && d.blocks is list && d.blocks.size() <= 80
+      && (
+        (d.status == 'draft' && d.publishedAt == null)
+        || (d.status == 'published'
+          && d.summary.size() > 0 && d.blocks.size() > 0
+          && d.publishedAt is timestamp && d.publishedAt <= request.time)
+      );
+    }
+
+    match /news/{newsId} {
+      allow get, list: if isAdmin() || resource.data.status == 'published';
+      allow create: if isAdmin()
+        && validNews(request.resource.data)
+        && validNewAudit(request.resource.data)
+        && (request.resource.data.status == 'draft'
+          || request.resource.data.publishedAt == request.time);
+      allow update: if isAdmin()
+        && validNews(request.resource.data)
+        && validUpdatedAudit(request.resource.data, resource.data)
+        && (request.resource.data.status == 'draft'
+          || (resource.data.status == 'published'
+            && request.resource.data.publishedAt == resource.data.publishedAt)
+          || (resource.data.status == 'draft'
+            && request.resource.data.publishedAt == request.time));
+      allow delete: if isAdmin();
+    }
+
     // Todas as demais coleções e documentos permanecem bloqueados.
     match /{document=**} {
       allow read, write: if false;
