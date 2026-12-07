@@ -189,3 +189,14 @@ body {
     width: min(1520px, calc(100% - 100px));
   }
 }
+
+/* Scoped typography: keep public hero and institutional pages unchanged. */
+.seven-admin h1 { font-size: clamp(1.4rem, 2.5vw, 1.75rem); line-height: 1.25; font-weight: 700; letter-spacing: -0.025em; }
+.seven-admin h2 { font-size: 1.125rem; line-height: 1.35; font-weight: 700; letter-spacing: -0.015em; }
+.seven-admin h3 { font-size: 1rem; line-height: 1.4; font-weight: 600; letter-spacing: 0; }
+.seven-admin .seven-module-description { font-size: 0.875rem; line-height: 1.55; }
+.seven-admin button { font-size: 0.875rem; line-height: 1.4; }
+.seven-news-card .seven-news-title { font-size: clamp(1.125rem, 1.7vw, 1.375rem); line-height: 1.35; font-weight: 700; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.seven-news-card .seven-news-date { font-size: 0.75rem; line-height: 1.4; color: var(--brand-cyan); }
+.seven-news-card .seven-news-summary { font-size: 0.9375rem; line-height: 1.55; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; flex: none; }
+.seven-news-card a { margin-top: auto; font-size: 0.875rem; }
