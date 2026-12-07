@@ -63,7 +63,7 @@ export default function AdminPartnersPage() {
     } catch { setMessage('Não foi possível excluir o parceiro.'); }
     finally { setBusy(false); }
   }
-  return <div className="min-h-screen bg-[#0D0F14] text-[#F7F8FA]">
+  return <div className="seven-admin min-h-screen bg-[#0D0F14] text-[#F7F8FA]">
     <header className="border-b border-[var(--border-subtle)] bg-[var(--surface-secondary)] p-4">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
         <BrandLogo variant="negative" className="max-h-10 w-auto max-w-[220px]" />

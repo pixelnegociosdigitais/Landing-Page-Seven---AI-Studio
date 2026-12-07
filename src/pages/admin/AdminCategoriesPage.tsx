@@ -156,7 +156,7 @@ export default function AdminCategoriesPage() {
   const slugPreview = categoryName.trim() ? generateCategorySlug(categoryName) : '';
 
   return (
-    <div className="min-h-screen bg-[#0D0F14] text-[#F7F8FA] flex flex-col antialiased">
+    <div className="seven-admin min-h-screen bg-[#0D0F14] text-[#F7F8FA] flex flex-col antialiased">
       {/* Header */}
       <header className="border-b border-[var(--border-subtle)] bg-[var(--surface-secondary)] px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
         <div className="max-w-7xl mx-auto flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">

@@ -1,0 +1,90 @@
+name: Publish Seven to Hostinger
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish validated main build to production (unchecked = connection test only)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: seven-hostinger-${{ github.event_name == 'workflow_dispatch' && 'production' || github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: npm run lint
+      - run: npm run build
+      - run: find public/api -name '*.php' -print0 | xargs -0 -n1 php -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seven-hostinger-build
+          path: dist/
+          include-hidden-files: true
+          retention-days: 7
+  hostinger:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: seven-hostinger-build
+          path: dist
+      - name: Verify SSH and destination
+        env:
+          HOST: ${{ secrets.HOSTINGER_HOST }}
+          PORT: ${{ secrets.HOSTINGER_PORT }}
+          USER: ${{ secrets.HOSTINGER_USER }}
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$HOST" && test -n "$PORT" && test -n "$USER" && test -n "$SSH_KEY" && test -n "$KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/seven_deploy
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/seven_deploy ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host seven
+            HostName $HOST
+            Port $PORT
+            User $USER
+            IdentityFile ~/.ssh/seven_deploy
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking yes
+            ConnectTimeout 20
+          EOF
+          chmod 600 ~/.ssh/config
+          ssh seven 'set -eu; cd "$HOME/domains/maisseven.com.br/public_html"; test -f index.html; test -d uploads; test -w .; command -v rsync; command -v tar; echo "Production destination verified"'
+      - name: Backup and publish
+        if: inputs.publish
+        run: |
+          set -euo pipefail
+          test -s dist/index.html
+          test -s dist/.htaccess
+          test -d dist/assets
+          test -d dist/api
+          ssh seven 'set -eu; umask 077; mkdir -p "$HOME/seven-backups"; cd "$HOME/domains/maisseven.com.br/public_html"; tar --exclude=./uploads --exclude=./DO_NOT_UPLOAD_HERE -czf "$HOME/seven-backups/$(date -u +%Y%m%dT%H%M%S)-${{ github.run_id }}.tar.gz" .'
+          # Never synchronize uploads or delete existing files in the web root.
+          rsync -az --delay-updates --exclude=/uploads/ --exclude=/DO_NOT_UPLOAD_HERE --exclude=/index.html dist/ seven:domains/maisseven.com.br/public_html/
+          rsync -az --delay-updates dist/index.html seven:domains/maisseven.com.br/public_html/index.html
+          curl --fail --silent --show-error --retry 3 https://maisseven.com.br/ -o /dev/null
+          echo 'Production publication complete; uploads preserved.'
+      - name: Remove credentials
+        if: always()
+        run: rm -f ~/.ssh/seven_deploy ~/.ssh/known_hosts ~/.ssh/config
