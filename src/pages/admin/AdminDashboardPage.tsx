@@ -107,6 +107,11 @@ export default function AdminDashboardPage() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
+            <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/10 text-left space-y-4">
+              <h2 className="text-base font-semibold text-white">Gerenciamento de Parceiros</h2>
+              <p className="text-xs text-[var(--text-secondary)]">Cadastre e organize as logomarcas dos parceiros da +Seven.</p>
+              <Link to="/admin/parceiros" className="w-full py-3 px-4 bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2">Gerenciar parceiros <ArrowRight className="w-4 h-4" /></Link>
+            </div>
           </div>
         </div>
       </main>
