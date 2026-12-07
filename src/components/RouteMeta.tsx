@@ -103,6 +103,26 @@ const routesConfig: Record<string, RouteData> = {
     twitterImage: 'https://www.maisseven.com.br/assets/images/site/conteudos-destaque.webp',
     twitterImageAlt: 'Legislação antirracista na prática educacional e debate pedagógico'
   },
+  '/noticias': {
+    title: 'Notícias | +Seven',
+    description: 'Acompanhe as notícias, ações e novidades da +Seven.',
+    canonical: 'https://www.maisseven.com.br/noticias',
+    robots: 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1',
+    ogType: 'website',
+    ogLocale: 'pt_BR',
+    ogSiteName: '+Seven',
+    ogUrl: 'https://www.maisseven.com.br/noticias',
+    ogImage: 'https://www.maisseven.com.br/assets/images/site/conteudos-destaque.webp',
+    ogImageWidth: '1448',
+    ogImageHeight: '1086',
+    ogImageType: 'image/webp',
+    ogImageAlt: 'Legislação antirracista na prática educacional e debate pedagógico',
+    twitterCard: 'summary_large_image',
+    twitterTitle: 'Notícias | +Seven',
+    twitterDescription: 'Acompanhe as notícias, ações e novidades da +Seven.',
+    twitterImage: 'https://www.maisseven.com.br/assets/images/site/conteudos-destaque.webp',
+    twitterImageAlt: 'Legislação antirracista na prática educacional e debate pedagógico'
+  },
   '/contato': {
     title: 'Contato | +Seven',
     description: 'Fale com a +Seven pelo WhatsApp, e-mail ou formulário para apresentar as necessidades da sua escola, instituição ou empresa.',
@@ -202,6 +222,26 @@ const routesConfig: Record<string, RouteData> = {
     twitterDescription: 'Gerenciamento de parceiros da +Seven.',
     twitterImage: 'https://www.maisseven.com.br/assets/images/site/hero-home.webp',
     twitterImageAlt: 'Gerenciamento de Parceiros +Seven'
+  },
+  '/admin/noticias': {
+    title: 'Gerenciamento de Notícias | +Seven',
+    description: 'Gerenciamento de notícias da +Seven.',
+    canonical: 'https://www.maisseven.com.br/admin/noticias',
+    robots: 'noindex,nofollow',
+    ogType: 'website',
+    ogLocale: 'pt_BR',
+    ogSiteName: '+Seven',
+    ogUrl: 'https://www.maisseven.com.br/admin/noticias',
+    ogImage: 'https://www.maisseven.com.br/assets/images/site/hero-home.webp',
+    ogImageWidth: '1402',
+    ogImageHeight: '1122',
+    ogImageType: 'image/webp',
+    ogImageAlt: 'Gerenciamento de Notícias +Seven',
+    twitterCard: 'summary_large_image',
+    twitterTitle: 'Gerenciamento de Notícias | +Seven',
+    twitterDescription: 'Gerenciamento de notícias da +Seven.',
+    twitterImage: 'https://www.maisseven.com.br/assets/images/site/hero-home.webp',
+    twitterImageAlt: 'Gerenciamento de Notícias +Seven'
   },
   '/admin/categorias': {
     title: 'Gerenciamento de Categorias | +Seven',
@@ -305,11 +345,13 @@ export default function RouteMeta() {
 
   useEffect(() => {
     const pathname = location.pathname;
-    const data = routesConfig[pathname] || {
+    const data = routesConfig[pathname] || (pathname.startsWith('/noticias/') ? {
+      ...routesConfig['/noticias'], robots: 'noindex,nofollow', canonical: window.location.origin + pathname, ogUrl: window.location.origin + pathname
+    } : {
       ...defaultFallback,
       canonical: window.location.origin + pathname,
       ogUrl: window.location.origin + pathname
-    };
+    });
 
     // Update title
     document.title = data.title;
